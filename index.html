@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Twiggy Genie — Smart Food Concierge</title>
+  <style>
+    :root {
+      --bg-1: #fff6ed;
+      --bg-2: #ffe8d6;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-strong: #ffffff;
+      --ink: #1b1726;
+      --muted: #5e5873;
+      --primary: #ff5a1f;
+      --primary-2: #ff9a00;
+      --accent: #7c3aed;
+      --mint: #059669;
+      --rose: #e11d48;
+      --border: rgba(27, 23, 38, 0.10);
+      --shadow: 0 16px 40px rgba(27, 23, 38, 0.10);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 90, 31, 0.22), transparent 36%),
+        radial-gradient(circle at 90% 15%, rgba(124, 58, 237, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(5, 150, 105, 0.16), transparent 42%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.78);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2) 60%, var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 8px 20px rgba(255, 90, 31, 0.30);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+    }
+    .dot.ok { background: var(--mint); box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.16); }
+
+    .container {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 20px 36px;
+      display: grid;
+      grid-template-columns: 310px 1fr 320px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.15);
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      transition: transform 0.12s, box-shadow 0.18s, opacity 0.18s;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(255, 90, 31, 0.28);
+    }
+    .btn-secondary {
+      background: #f1efff;
+      color: var(--accent);
+    }
+    .btn-mint {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .chat-log {
+      height: 430px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .tool-tag {
+      align-self: flex-start;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(146, 64, 14, 0.16);
+    }
+    .composer {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .composer input { flex: 1; }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .total-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 90, 31, 0.12), rgba(124, 58, 237, 0.10));
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TG</div>
+      <div>
+        <h1>Twiggy Genie</h1>
+        <p>Diet-Safe AI Concierge • MCP + REST + SQLite Guardrails</p>
+      </div>
+    </div>
+    <div class="status-pill">
+      <span id="statusDot" class="dot"></span>
+      <span id="statusText">Not signed in</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="card">
+      <h2>👤 Profile & Auth</h2>
+      <div class="field"><label>Email</label><input id="email" placeholder="tushar@example.com" /></div>
+      <div class="field"><label>Password</label><input id="password" type="password" placeholder="••••••••" /></div>
+      <div class="row-2">
+        <div class="field">
+          <label>City</label>
+          <select id="city">
+            <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+            <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Diet</label>
+          <select id="diet">
+            <option value="veg">veg</option><option value="jain">jain</option>
+            <option value="eggetarian">eggetarian</option><option value="nonveg">nonveg</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Address</label><input id="address" placeholder="Indiranagar, Bengaluru" /></div>
+      <div class="row-2">
+        <div class="field"><label>Allergens</label><input id="allergens" placeholder="peanut, soy" /></div>
+        <div class="field"><label>Budget (₹)</label><input id="budget" type="number" placeholder="500" /></div>
+      </div>
+      <div class="btn-row">
+        <button id="signup" class="btn-primary" style="flex:1">Sign up</button>
+        <button id="login" class="btn-secondary" style="flex:1">Log in</button>
+      </div>
+      <div id="authMsg" class="toast">Create a profile to start ordering safely.</div>
+    </section>
+
+    <main class="card">
+      <h2>✨ Genie Chat</h2>
+      <div class="chips">
+        <button type="button" class="chip" data-q="Spicy veg under 300, no peanuts">🌶️ Spicy veg &lt; ₹300</button>
+        <button type="button" class="chip" data-q="Get me a light jain lunch">🪷 Light Jain lunch</button>
+        <button type="button" class="chip" data-q="Something nice">🎲 Vague prompt test</button>
+        <button type="button" class="chip" data-q="yes">✅ Confirm order</button>
+      </div>
+      <div id="log" class="chat-log">
+        <div class="msg bot">Namaste! Sign up or log in on the left, then tell me what you're craving. Every diet, allergen, and budget guardrail is enforced in code.</div>
+      </div>
+      <form id="f" class="composer">
+        <input id="q" placeholder="Ask Genie: e.g., Spicy veg under 300, no peanuts..." required />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </main>
+
+    <aside class="card">
+      <h2>🛒 Live Cart</h2>
+      <div id="cart">Cart is empty</div>
+      <div class="total-box">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <div class="btn-row">
+        <button id="refreshCart" type="button" class="btn-secondary" style="flex:1">Refresh</button>
+        <button id="confirmOrder" type="button" class="btn-mint" style="flex:1">Quick Yes</button>
+      </div>
+      <div id="cartNote" class="toast">Orders over ₹2,000 require extra confirmation.</div>
+    </aside>
+  </div>
+
+  <script>
+    let token = "";
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const logEl = document.getElementById("log");
+
+    function appendMsg(cls, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + cls;
+      div.textContent = text;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+      return div;
+    }
+
+    function appendTool(name, args) {
+      const div = document.createElement("div");
+      div.className = "tool-tag";
+      div.textContent = `🔧 ${name} ${JSON.stringify(args || {})}`;
+      logEl.appendChild(div);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function renderCart(c) {
+      const items = (c && c.items) || [];
+      const cartBox = document.getElementById("cart");
+      if (!items.length) {
+        cartBox.innerHTML = "<div class='toast'>Cart is empty</div>";
+        document.getElementById("cartTotal").textContent = "₹0";
+        return;
+      }
+      cartBox.innerHTML = items.map(i =>
+        `<div class="cart-item"><span><strong>${i.qty}×</strong> ${i.name}</span><span>₹${i.qty * i.price}</span></div>`
+      ).join("");
+      document.getElementById("cartTotal").textContent = `₹${c.total || 0}`;
+      document.getElementById("cartNote").textContent = c.needs_extra_confirmation
+        ? "⚠️ Above ₹2,000 / budget: extra confirmation needed."
+        : "✓ Within safe confirmation threshold.";
+    }
+
+    async function auth(path) {
+      const body = {
+        email: email.value.trim(),
+        password: password.value,
+        city: city.value,
+        address: address.value.trim(),
+        diet: diet.value,
+        allergens: allergens.value.split(",").map(a => a.trim().toLowerCase()).filter(Boolean),
+        budget: budget.value ? +budget.value : null
+      };
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.token) {
+        token = data.token;
+        statusDot.classList.add("ok");
+        statusText.textContent = `Signed in • ${city.value} (${diet.value})`;
+        document.getElementById("authMsg").textContent = "Session ready.";
+        await loadCart();
+      } else {
+        document.getElementById("authMsg").textContent = data.error || "Auth failed";
+      }
+    }
+
+    async function loadCart() {
+      if (!token) return;
+      const res = await fetch("/api/cart", { headers: { Authorization: "Bearer " + token } });
+      if (res.ok) renderCart(await res.json());
+    }
+
+    async function sendChat(text) {
+      if (!token) {
+        appendMsg("bot", "Please Sign up or Log in first so your profile guardrails can be applied.");
+        return;
+      }
+      appendMsg("user", text);
+      const botDiv = appendMsg("bot", "");
+      const res = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ token, text })
+      });
+      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buf = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value;
+        const lines = buf.split("\n");
+        buf = lines.pop();
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          const m = JSON.parse(line);
+          if (m.type === "text") botDiv.textContent += m.text;
+          else if (m.type === "tool") appendTool(m.name, m.args);
+          else if (m.type === "cart") renderCart(m.cart);
+        }
+      }
+    }
+
+    signup.onclick = () => auth("/api/signup");
+    login.onclick = () => auth("/api/login");
+    refreshCart.onclick = loadCart;
+    confirmOrder.onclick = () => sendChat("yes");
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.onclick = () => sendChat(btn.dataset.q);
+    });
+    f.onsubmit = e => {
+      e.preventDefault();
+      const text = q.value.trim();
+      if (!text) return;
+      q.value = "";
+      sendChat(text);
+    };
+  </script>
+</body>
+</html>
